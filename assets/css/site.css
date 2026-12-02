@@ -26,6 +26,9 @@
   --warm: #b4530a;
   --warm-soft: rgba(219, 112, 20, 0.1);
   --warm-line: rgba(219, 112, 20, 0.34);
+  --violet: #6a3fd0;
+  --violet-soft: rgba(106, 63, 208, 0.09);
+  --violet-line: rgba(106, 63, 208, 0.3);
   --glow-1: rgba(36, 83, 212, 0.07);
   --glow-2: rgba(124, 77, 255, 0.05);
   --art-bg: #030716;
@@ -58,6 +61,9 @@
   --warm: #ffad60;
   --warm-soft: rgba(255, 173, 96, 0.11);
   --warm-line: rgba(255, 173, 96, 0.32);
+  --violet: #b69dff;
+  --violet-soft: rgba(182, 157, 255, 0.12);
+  --violet-line: rgba(182, 157, 255, 0.32);
   --glow-1: rgba(70, 120, 255, 0.13);
   --glow-2: rgba(150, 90, 255, 0.09);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -420,6 +426,12 @@ pre {
   color: var(--warm);
 }
 
+.badge--talk {
+  border-color: var(--violet-line);
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -658,12 +670,51 @@ pre {
   letter-spacing: -0.02em;
 }
 
+.section__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.carousel-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.icon-btn:disabled:hover {
+  border-color: var(--border-strong);
+  color: var(--text-soft);
+}
+
 /* Cards (home "Recent work" and the Projects page) */
 
-.card-grid {
+/* Horizontal scroller: three cards per view on desktop. It bleeds 12px into
+   the gutters so hover shadows aren't clipped, without showing a sliver of the
+   next card (the gap is wider than the bleed). */
+.card-track {
+  --track-gap: 22px;
+  --track-bleed: 12px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  grid-auto-columns: calc((100% - 2 * var(--track-gap)) / 3);
+  grid-auto-flow: column;
+  gap: var(--track-gap);
+  margin: 0 calc(-1 * var(--track-bleed));
+  padding: 4px var(--track-bleed) 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--track-bleed);
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.card-track > .card {
+  scroll-snap-align: start;
 }
 
 .card {
@@ -1336,6 +1387,10 @@ html:not(.js) [data-copy] {
   margin: 0 0 40px;
 }
 
+.talk-figure {
+  max-width: 900px;
+}
+
 .project-figure figcaption {
   margin-top: 10px;
   color: var(--muted);
@@ -1482,8 +1537,8 @@ html:not(.js) [data-copy] {
     gap: 40px;
   }
 
-  .card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .card-track {
+    grid-auto-columns: calc((100% - var(--track-gap)) / 2);
   }
 
   .paper-hero {
@@ -1568,9 +1623,17 @@ html:not(.js) [data-copy] {
     font-size: 1.45rem;
   }
 
-  .card-grid,
   .card--row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Phones: swipe, with the next card peeking in; the arrows aren't needed. */
+  .card-track {
+    grid-auto-columns: 84%;
+  }
+
+  .carousel-nav {
+    display: none;
   }
 
   .card--row .card__media {

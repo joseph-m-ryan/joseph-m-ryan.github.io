@@ -4,7 +4,6 @@ layout: default
 
 {% include base_path %}
 {% assign author = site.author %}
-{% assign pubs = site.publications | sort: "date" | reverse %}
 
 <div class="hero-wrap">
   <div class="container hero">
@@ -65,15 +64,31 @@ layout: default
   </div>
 </div>
 
-{% if pubs.size > 0 %}
-<section class="container section" aria-labelledby="recent-work">
+{% comment %} Papers, talks and posters together, newest first; the carousel shows three at a time. {% endcomment %}
+{% assign recent = site.publications | concat: site.talks | sort: "date" | reverse %}
+{% if recent.size > 0 %}
+<section class="container section" aria-labelledby="recent-work" data-carousel>
   <div class="section__head">
     <h2 class="section__title" id="recent-work">Recent work</h2>
-    <a class="btn" href="{{ base_path }}/publications/">All publications <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    <div class="section__actions">
+      <div class="carousel-nav" data-carousel-nav hidden>
+        <button class="icon-btn" type="button" data-carousel-prev aria-controls="recent-track" aria-label="Previous">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-carousel-next aria-controls="recent-track" aria-label="Next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <a class="btn" href="{{ base_path }}/publications/">All publications <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </div>
   </div>
-  <div class="card-grid">
-    {% for post in pubs limit: 3 %}
-      {% include pub-card.html pub=post %}
+  <div class="card-track" id="recent-track" data-carousel-track>
+    {% for item in recent limit: 8 %}
+      {% if item.collection == "talks" %}
+        {% include talk-card.html talk=item %}
+      {% else %}
+        {% include pub-card.html pub=item %}
+      {% endif %}
     {% endfor %}
   </div>
 </section>

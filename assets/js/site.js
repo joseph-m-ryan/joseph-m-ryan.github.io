@@ -119,6 +119,42 @@
     if (copy) copyFrom(copy);
   });
 
+  /* Card carousels (home "Recent work"): the arrows step one card at a time,
+     appear only when there is something to scroll, and disable at the ends.
+     Without JS the track still scrolls natively. */
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('[data-carousel]').forEach(function (carousel) {
+    var track = carousel.querySelector('[data-carousel-track]');
+    var nav = carousel.querySelector('[data-carousel-nav]');
+    var prev = carousel.querySelector('[data-carousel-prev]');
+    var next = carousel.querySelector('[data-carousel-next]');
+    if (!track || !nav || !prev || !next) return;
+
+    var step = function () {
+      var card = track.firstElementChild;
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return card ? card.getBoundingClientRect().width + gap : track.clientWidth;
+    };
+
+    var update = function () {
+      var max = track.scrollWidth - track.clientWidth;
+      nav.hidden = max <= 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+    };
+
+    var scrollByCards = function (direction) {
+      track.scrollBy({ left: direction * step(), behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+
+    prev.addEventListener('click', function () { scrollByCards(-1); });
+    next.addEventListener('click', function () { scrollByCards(1); });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+
   /* Publication filters (Publications page). */
   var filterBar = document.querySelector('[data-pub-filters]');
   if (filterBar) {

@@ -1,0 +1,21 @@
+{% comment %}
+  Image card linking to a talk or poster page (home page "Recent work" carousel).
+  Usage: {% include talk-card.html talk=item %}
+{% endcomment %}
+{% include base_path %}
+{% assign talk = include.talk %}
+<a class="card" href="{{ base_path }}{{ talk.url }}">
+  {% if talk.thumbnail %}
+    <div class="card__media">
+      <img src="{{ base_path }}{{ talk.thumbnail }}" alt="" width="720" height="540" loading="lazy" decoding="async">
+    </div>
+  {% endif %}
+  <div class="card__body">
+    <div class="card__meta">
+      <span class="badge badge--talk">{{ talk.type | default: "Talk" }}</span>
+      <span>{% if talk.event_short %}{{ talk.event_short }} &middot; {% endif %}{{ talk.date | date: "%b %Y" }}</span>
+    </div>
+    <h3 class="card__title">{{ talk.title }}</h3>
+    {% if talk.excerpt %}<p class="card__text">{{ talk.excerpt | strip_html | strip_newlines | truncate: 170 }}</p>{% endif %}
+  </div>
+</a>

@@ -13,7 +13,8 @@ Joseph M. Ryan's research website: https://joseph-m-ryan.github.io (repo `joseph
 
 - Custom design (Oct 2026) modeled on https://functions-lab.github.io (layout, IBM Plex fonts, year-grouped publications, badges, filters) and al-folio sites like https://yuanliu.group/publications/ (thumbnail + Abstract/arXiv/PDF/BibTeX buttons). Light mode is the default (switched from dark on 2026-11-21 via `default_dark_mode` in `_config.yml`); a visitor's toggle choice is remembered in localStorage.
 - Styles: `assets/css/site.css` is plain CSS (no Sass) with color tokens on `:root` and `[data-theme="dark"]`. Scripts: `assets/js/site.js` (theme toggle, mobile menu, Abstract/BibTeX panels, copy, publication filters). No jQuery.
-- Layouts: `default`, `home` (about.md), `publication`, `project`, `single`, `archive`. Publication pieces: `_includes/pub-entry.html`, `pub-links.html`, `pub-meta.html`, `pub-card.html`.
+- Layouts: `default`, `home` (about.md), `publication`, `project`, `talk`, `single`, `archive`. Publication pieces: `_includes/pub-entry.html`, `pub-links.html`, `pub-meta.html`, `pub-card.html`; talk/poster card: `_includes/talk-card.html`.
+- The home page's **Recent work** is a horizontal carousel (`.card-track`, arrows wired in `site.js` via `data-carousel`) of papers and `_talks/` entries merged with `concat` and sorted by date, newest 8. It was a fixed 3-card grid until 2026-12-02; the user switched because more papers and posters kept bumping items off.
 - The old academicpages Sass (`_sass/`, `assets/css/main.scss`) and JS (`assets/js/main.min.js`, `_main.js`), plus includes like `sidebar.html` and `author-profile.html`, are still in the repo but no longer used. They're safe to delete.
 
 ## Gotchas
@@ -22,7 +23,7 @@ Joseph M. Ryan's research website: https://joseph-m-ryan.github.io (repo `joseph
 - `base_path` is absolute (`site.url`), so built links point at the production URL. For local preview, `jekyll serve` (development env) overrides the URL; production-mode local builds need a `url:` override config.
 - Publication art (square 1254×1254 for the paper page, 4:3 720×540 thumbnail) is drawn with matplotlib by `tools/pub-art/make_art.py`, as toy-model illustrations on the dark theme colors (the user asked for a balance: more artistic than plain plots, with soft glows and no axis frames, but not AI-looking). These replaced AI-generated illustrations on 2026-10-13 because the user was told those looked too AI. On the user's Mac, run it with `/opt/miniconda3/envs/quantum/bin/python` (the base Python has no matplotlib).
 - The publication "abstracts" in front matter are short summaries (the newest one was written by Claude), not verbatim arXiv abstracts. The user may swap in the real ones.
-- The home page's News and Talks sections (and `_data/news.yml`, `_data/talks.yml`) were removed on 2026-10-12; talks now live only in the CV.
+- The home page's News and Talks sections (and `_data/news.yml`, `_data/talks.yml`) were removed on 2026-10-12; the full talks list lives only in the CV. Selected talks/posters are now `_talks/` collection docs (added 2026-12-02), shown only in Recent work. The first is the Les Houches 2026 poster: the user chose the school's group photo as its image and did not want the poster PDF online.
 
 ## CV pipeline (don't edit `cv/` directly)
 
@@ -38,4 +39,6 @@ Overleaf → private repo `joseph-m-ryan/CV_github` → its `.github/workflows/n
 - **Open:** bring the old address back as a redirect. The ready-made files and steps are in `tools/old-url-redirect/`; the user has to create the `joseph-ryan-quantum` org first.
 - **Open:** update the website link on Google Scholar / ORCID / LinkedIn if they list it.
 - **Open:** the user's new preprint (arXiv:2610.09047) isn't in the CV yet; that has to be added in Overleaf.
+- **Open:** another paper is due on arXiv in early Dec 2026, likely the paper behind the Les Houches poster ("Robust single-shot parity measurement of a bosonic mode"). Once it exists, set `paper:` in `_talks/2026-10-26-les-houches-parity-poster.md` so the poster page links to it.
+- **Open:** the user is adding the poster to the CV in Overleaf (suggested: rename "Selected Talks" to "Talks & Posters").
 - **In progress:** the user would like to move the Noel Lab site (https://noellab.pratt.duke.edu, Pratt's Drupal 11 platform with the shared `engrlab` theme) to this Jekyll design on GitHub Pages. They're checking with the Pratt web admin and the PI (Crystal Noel) first. Nothing has been built yet; a lab version would need People, research areas, Join us, and lab-wide publications.
