@@ -3,7 +3,7 @@ permalink: /
 layout: home
 title: "Joseph M. Ryan"
 description: "Joseph M. Ryan is a physics PhD candidate at the Duke Quantum Center working on quantum stochastic processes with trapped ions."
-eyebrow: "Duke Quantum Center · Noel Lab"
+eyebrow: "Duke Quantum Center"
 role: "PhD Candidate in Physics, Duke University"
 interests:
   - Trapped-ion experiments
