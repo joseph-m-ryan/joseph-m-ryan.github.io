@@ -17,7 +17,7 @@ affiliations:
     url: "https://quantum.duke.edu/"
     icon: "fas fa-atom"
   - name: "Noel Lab"
-    url: "https://noellab.pratt.duke.edu/"
+    url: "https://noel-lab-duke.github.io/"
     icon: "fas fa-flask"
 # Optional banner under the bio. Delete this block to hide it.
 announcement:
@@ -29,7 +29,7 @@ redirect_from:
   - /about.html
 ---
 
-I'm a PhD candidate in physics at the [Duke Quantum Center](https://quantum.duke.edu/), where I build and run trapped-ion experiments in the [Noel Lab](https://noellab.pratt.duke.edu/), advised by Crystal Noel.
+I'm a PhD candidate in physics at the [Duke Quantum Center](https://quantum.duke.edu/), where I build and run trapped-ion experiments in the [Noel Lab](https://noel-lab-duke.github.io/), advised by Crystal Noel.
 
 I work on **quantum stochastic processes**: how noise and measurement shape the dynamics of trapped ions. My recent work includes the first experimental measurement of quantum first-passage-time distributions, the quantum–classical crossover in noisy monitored oscillators, and the heating and escape of trapped atoms driven by colored noise.
 
