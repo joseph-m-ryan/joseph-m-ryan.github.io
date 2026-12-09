@@ -14,6 +14,5 @@ thumbnail: /images/presentations/les-houches-2026-thumb.webp
 image: /images/presentations/les-houches-2026.webp
 image_alt: "Group photo of the school's participants standing on a lawn in front of a wooden chalet, with autumn trees behind."
 image_caption: "Participants of the Les Houches Cold Atoms 2026 school."
-# Once the paper is on arXiv, link it here, e.g.:
-# paper: /publication/2026-12-xx-robust-single-shot-parity-measurement
+paper: /publication/2026-12-04-robust-single-shot-parity-measurement
 ---

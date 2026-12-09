@@ -4,13 +4,14 @@ Each picture is an illustration built from a small toy calculation (not data
 from the papers). Every picture is written twice into images/publications/:
 a square 1254x1254 image for the paper page and a 4:3 720x540 thumbnail.
 
-    python tools/pub-art/make_art.py            # all three
+    python tools/pub-art/make_art.py            # all of them
     python tools/pub-art/make_art.py crossover  # just one
 
 Needs numpy, matplotlib and Pillow (with webp support).
 """
 
 import io
+import logging
 import math
 import sys
 from pathlib import Path
@@ -47,8 +48,12 @@ HEAT = LinearSegmentedColormap.from_list(
     "heat", [to_rgba(BLUE, 0.0), to_rgba(BLUE, 0.55), to_rgba(LILAC, 0.9), to_rgba(WARM, 1.0)])
 DASH = (0, (4, 3))
 
+# The font list is a fallback chain (Helvetica on a Mac, its Nimbus Sans clone on Linux), so
+# matplotlib's warnings about the families a machine lacks are expected noise.
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
+
 plt.rcParams.update({
-    "font.family": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
+    "font.family": ["Helvetica Neue", "Helvetica", "Arial", "Nimbus Sans", "DejaVu Sans"],
     "font.size": 10,
     "mathtext.fontset": "stixsans",
     "text.color": MUTED,
@@ -457,10 +462,145 @@ def draw_crossover(fig, square):
     bead(ax, xs[-1], ps[-1], WARM, size=6)
 
 
+# --------------------------------------------------------------------------
+# Single-shot parity measurement: a cat state's parity, read out on a surface trap
+# --------------------------------------------------------------------------
+
+# Phases (radians) and pulse areas of a toy red-sideband sequence that maps parity onto the qubit
+# for phonon numbers 0..9, fitted offline (scipy least squares, exact sideband matrix elements at
+# Lamb-Dicke parameter 0.25). The drive beam is drawn with these phase steps.
+PARITY_PHASES = [4.9813, 4.2905, 3.1686, 1.9569, 1.3459, 0.9319, 1.3249, 0.9119, 1.0230, 1.4767]
+PARITY_AREAS = [6.8931, 6.6674, 3.8499, 4.1276, 4.6386, 5.2569, 5.2401, 4.7422, 6.2798, 1.2162]
+
+PHASE = LinearSegmentedColormap.from_list("phase", [BLUE, LILAC, WARM, LILAC, BLUE])
+
+ELEV = math.radians(19)  # camera elevation above the chip plane
+VIEW_DIST = 7.0
+
+
+def project(x, y, z):
+    """Perspective view of chip coordinates: x along the trap axis, y across it, z up."""
+    x, y, z = (np.asarray(v, dtype=float) for v in (x, y, z))
+    sy = y * math.sin(ELEV) + z * math.cos(ELEV)
+    depth = y * math.cos(ELEV) - z * math.sin(ELEV) + VIEW_DIST
+    return VIEW_DIST * x / depth, VIEW_DIST * sy / depth
+
+
+def chip_patch(ax, x0, x1, y0, y1, z=0.0, outline=METAL, fill=("#4a4350", "#141a2c"), lw=0.8,
+               zorder=3):
+    """A flat rectangle on the chip, drawn in perspective with a gradient fill."""
+    xs, ys = project([x0, x1, x1, x0], [y0, y0, y1, y1], [z] * 4)
+    pts = np.column_stack([xs, ys])
+    patch = Polygon(pts, closed=True, fc="none", ec=outline, lw=lw, joinstyle="round",
+                    zorder=zorder + 0.5)
+    ax.add_patch(patch)
+    cmap = LinearSegmentedColormap.from_list("electrode", list(fill))
+    im = ax.imshow(np.linspace(0, 1, 64)[:, None], extent=(xs.min(), xs.max(), ys.min(), ys.max()),
+                   origin="lower", cmap=cmap, aspect="auto", zorder=zorder)
+    im.set_clip_path(patch)
+
+
+def draw_surface_trap(ax):
+    """A surface-electrode trap: center ground, two RF rails, segmented DC electrodes."""
+    xw, yw, thick = 2.25, 0.85, 0.12
+    # Substrate slab: top face, then the two visible side faces.
+    chip_patch(ax, -xw, xw, -yw, yw, outline=FAINT, fill=("#0b1122", "#141c33"), zorder=1)
+    for face in (
+        ([-xw, xw, xw, -xw], [-yw, -yw, -yw, -yw], [0, 0, -thick, -thick]),
+        ([xw, xw, xw, xw], [-yw, yw, yw, -yw], [0, 0, -thick, -thick]),
+    ):
+        xs, ys = project(*face)
+        ax.add_patch(Polygon(np.column_stack([xs, ys]), closed=True, fc="#0a0f1d", ec=FAINT,
+                             lw=0.8, zorder=1.2))
+    gap = 0.035
+    chip_patch(ax, -xw + 0.08, xw - 0.08, -0.06, 0.06)                      # center ground
+    for sign in (1, -1):
+        y0, y1 = sorted((sign * 0.09, sign * 0.2))
+        chip_patch(ax, -xw + 0.08, xw - 0.08, y0, y1, outline=WARM, lw=0.9)  # RF rails
+        edges = np.linspace(-xw + 0.08, xw - 0.08, 16)
+        y0, y1 = sorted((sign * 0.23, sign * (yw - 0.09)))
+        for a, b in zip(edges[:-1], edges[1:]):                              # DC segments
+            chip_patch(ax, a + gap / 2, b - gap / 2, y0, y1)
+
+
+def even_cat_wigner(alpha, x, p):
+    """Wigner function of |alpha> + |-alpha> (vacuum: exp(-x^2 - p^2) / pi)."""
+    x0 = math.sqrt(2) * alpha
+    lobes = np.exp(-(x - x0) ** 2 - p**2) + np.exp(-(x + x0) ** 2 - p**2)
+    fringes = 2 * np.exp(-x**2 - p**2) * np.cos(2 * x0 * p)
+    return (lobes + fringes) / (np.pi * 2 * (1 + math.exp(-2 * alpha**2)))
+
+
+def draw_parity(fig, square):
+    backdrop(fig, 0.45, 0.55, 0.85)
+
+    # The trap, the ion above it, and the phase-stepped sideband beam.
+    ax = panel(fig, fit(square, (0.0, 0.03, 1.0, 0.62)), (-2.8, 2.8), (-0.5, 1.05))
+    ax.set_aspect("equal", adjustable="datalim")
+    draw_surface_trap(ax)
+
+    height = 0.42
+    ix, iy = project(0, 0, height)
+    sx, sy = project(0, 0, 0)
+    ax.plot([ix, sx], [iy, sy], color=BLUE, lw=0.8, ls=(0, (1.5, 2.5)), alpha=0.55, zorder=5)
+    th = np.linspace(0, 2 * np.pi, 120)
+    shadow_x, shadow_y = project(0.2 * np.cos(th), 0.2 * np.sin(th), np.zeros_like(th))
+    ax.fill(shadow_x, shadow_y, color=BLUE, alpha=0.12, lw=0, zorder=4)
+
+    beta = math.radians(28)
+    d = np.array([math.cos(beta), math.sin(beta)])
+    areas = np.array(PARITY_AREAS)
+    length = 2.6
+    edges = -length + length * np.concatenate([[0], np.cumsum(areas)]) / areas.sum()
+    cycles = 0.26 * areas.sum()
+    for k, phi in enumerate(PARITY_PHASES):
+        s = np.linspace(edges[k], min(edges[k + 1], -0.04), 140)
+        wave = 0.07 * np.cos(2 * np.pi * cycles * s / length + phi)
+        wave *= np.clip((s + length) / 0.2, 0, 1)
+        bx, by = project(s * d[0], s * d[1], height + wave)
+        glow(ax, bx, by, PHASE(phi / (2 * np.pi)), lw=1.2, strength=0.9, zorder=6)
+    s = np.linspace(-length, 1.3, 2)
+    bx, by = project(s * d[0], s * d[1], [height] * 2)
+    for lw, a in ((8, 0.04), (4, 0.07), (1.2, 0.18)):
+        ax.plot(bx, by, color=LILAC, lw=lw, alpha=a, zorder=5.5)
+
+    for scale, a in ((0.42, 0.18), (0.62, 0.1)):
+        ax.plot(ix + scale * 0.25 * np.cos(th), iy + scale * 0.16 * np.sin(th), color=BLUE,
+                lw=0.7, alpha=a, zorder=7)
+    bead(ax, ix, iy, BLUE, size=7)
+    ion = fig.transFigure.inverted().transform(ax.transData.transform((ix, iy)))
+
+    # The ion's motion in an even cat state: two coherent lobes and the fringes between them.
+    lim = 5.8           # wide enough that the lobes fade out before the edge of the image
+    cx, cy, w = 0.66, (0.76 if not square else 0.73), 0.49
+    box = square_box(square, cx, cy, w)
+    ax = panel(fig, box, (-lim, lim), (-lim, lim))
+    g = np.linspace(-lim, lim, 800)
+    x, p = np.meshgrid(g, g)
+    wig = even_cat_wigner(2.1, x, p)
+    vmax = 0.55 * np.abs(wig).max()
+    rgba = DIVERGING(np.clip(0.5 + 0.5 * wig / vmax, 0, 1))
+    rgba[..., 3] = np.clip(np.abs(wig) / (0.2 * vmax), 0, 1)
+    ax.imshow(rgba, extent=(-lim, lim, -lim, lim), origin="lower", interpolation="bilinear")
+    ax.plot([-4.8, 4.8], [0, 0], color=FAINT, lw=0.7, alpha=0.6, zorder=0)
+    ax.text(0, 1.75, r"$\langle \hat{\Pi} \rangle = +1$", color=SOFT, fontsize=10.5,
+            ha="center", va="bottom")
+    lobe = fig.transFigure.inverted().transform(ax.transData.transform((-3.0, -0.9)))
+
+    # A faint thread from the ion up to its motional state.
+    ax = panel(fig, (0, 0, 1, 1), (0, 1), (0, 1))
+    t = np.linspace(0, 1, 120)
+    lx = ion[0] + (lobe[0] - ion[0]) * t
+    ly = ion[1] + (lobe[1] - ion[1]) * t + 0.03 * np.sin(np.pi * t)
+    fade = LinearSegmentedColormap.from_list("thread", [to_rgba(BLUE, 0.5), to_rgba(BLUE, 0.05)])
+    gradient_line(ax, lx, ly, cmap=fade, lw=0.8)
+
+
 FIGURES = {
     "escape": (draw_escape, "colored-noise-escape"),
     "qfptd": (draw_qfptd, "qfptd-experiment"),
     "crossover": (draw_crossover, "quantum-classical-crossover"),
+    "parity": (draw_parity, "parity-measurement"),
 }
 
 if __name__ == "__main__":

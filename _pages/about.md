@@ -22,8 +22,8 @@ affiliations:
 # Optional banner under the bio. Delete this block to hide it.
 announcement:
   label: "New preprint"
-  text: "Heating and escape of confined atoms subject to colored noise"
-  url: /publication/2026-10-06-heating-escape-confined-atoms-colored-noise
+  text: "Robust single-shot parity measurement of a bosonic mode"
+  url: /publication/2026-12-04-robust-single-shot-parity-measurement
 redirect_from:
   - /about/
   - /about.html
