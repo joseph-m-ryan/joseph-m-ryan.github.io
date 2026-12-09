@@ -38,6 +38,8 @@ paperurl: "https://..."        # optional publisher page (Journal button)
 pdf: "https://..."             # optional; defaults to the arXiv PDF
 highlight: "Featured in ..."   # optional star line; add highlight_url to link it
 thumbnail: /images/publications/name-thumb.webp   # 4:3 image for lists and cards
+# card_thumbnail: /images/publications/name-card.webp   # optional: a different image for the home card only
+# card_thumbnail_style: figure                         # optional: white background, fitted (for plots)
 image: /images/publications/name.webp             # full image for the paper page
 image_alt: "Describe the image."
 projects: [quantum-fptds]      # optional; lists the paper on that project's page

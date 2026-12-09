@@ -18,6 +18,9 @@ abstract: >-
   spin-parity iSWAP gates, SNAP gates and joint-parity measurements of several modes.
 arxiv: "2612.08274"
 thumbnail: /images/publications/parity-measurement-thumb.webp
+# Home "Recent work" card only: Joseph's Bloch-sphere pulse animation (animated WebP)
+card_thumbnail: /images/publications/parity-measurement-bloch.webp
+card_thumbnail_style: figure
 image: /images/publications/parity-measurement.webp
 image_alt: "Illustration of a single ion hovering above a surface-electrode trap chip, driven by a laser beam whose phase steps from segment to segment, with the Wigner function of an even cat state above it: two coherent lobes and interference fringes, labeled with parity +1."
 bibtex: |

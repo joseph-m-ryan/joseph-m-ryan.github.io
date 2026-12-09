@@ -1,13 +1,16 @@
 {% comment %}
   Image card linking to a paper page (home page "Recent work" grid).
   Usage: {% include pub-card.html pub=post %}
+  Shows card_thumbnail if the paper sets one (card only), else thumbnail.
+  card_thumbnail_style: figure puts it on white, fitted inside (for plots).
 {% endcomment %}
 {% include base_path %}
 {% assign pub = include.pub %}
 <a class="card" href="{{ base_path }}{{ pub.url }}">
-  {% if pub.thumbnail %}
-    <div class="card__media">
-      <img src="{{ base_path }}{{ pub.thumbnail }}" alt="" width="720" height="540" loading="lazy" decoding="async">
+  {% assign card_img = pub.card_thumbnail | default: pub.thumbnail %}
+  {% if card_img %}
+    <div class="card__media{% if pub.card_thumbnail_style == 'figure' %} card__media--figure{% endif %}">
+      <img src="{{ base_path }}{{ card_img }}" alt="" width="720" height="540" loading="lazy" decoding="async">
     </div>
   {% endif %}
   <div class="card__body">
