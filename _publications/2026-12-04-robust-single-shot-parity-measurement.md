@@ -23,6 +23,7 @@ card_thumbnail: /images/publications/parity-measurement-bloch.webp
 card_thumbnail_style: figure
 image: /images/publications/parity-measurement.webp
 image_alt: "Illustration of a single ion hovering above a surface-electrode trap chip, driven by a laser beam whose phase steps from segment to segment, with the Wigner function of an even cat state above it: two coherent lobes and interference fringes, labeled with parity +1."
+projects: [parity-measurement]
 bibtex: |
   @misc{ryan2026parity,
     title         = {Robust single-shot parity measurement of a bosonic mode},

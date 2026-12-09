@@ -40,6 +40,7 @@ Overleaf → private repo `joseph-m-ryan/CV_github` → its `.github/workflows/n
 - **Open:** update the website link on Google Scholar / ORCID / LinkedIn if they list it.
 - **Open:** the user's new preprint (arXiv:2610.09047) isn't in the CV yet; that has to be added in Overleaf.
 - **2026-12-09:** added arXiv:2612.08274 ("Robust single-shot parity measurement of a bosonic mode"), the paper behind the Les Houches poster; the poster's `paper:` now links to it and the home "New preprint" banner points to it. **Open:** it isn't in the CV yet (Overleaf).
+  It is also the third project, `_portfolio/parity-measurement.md` (Projects card: the matplotlib thumb; project page figure: the Bloch animation below).
   Its home Recent work card shows the user's Bloch-sphere pulse animation instead (`card_thumbnail:` + `card_thumbnail_style: figure`, a card-only override added to `pub-card.html`; the Publications list keeps the matplotlib art). The file is the Noel Lab site's news thumbnail: the GIF from `ParityCleanClean/pulse_design/animations/`, padded to 4:3 and saved as a 720x540 animated WebP (1.4 MB).
 - **Open:** the user is adding the poster to the CV in Overleaf (suggested: rename "Selected Talks" to "Talks & Posters").
 - **2026-12-04:** the Noel Lab site moved to https://noel-lab-duke.github.io (its own repo, `noel-lab-duke/noel-lab-duke.github.io`); the two lab links in `_pages/about.md` now point there.
